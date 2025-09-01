@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="card p-5">
+    <h2 class="mb-4">Cast Your Vote</h2>
+    <form method="POST">
+      <div class="mb-3">
+        <label>Select Candidate</label>
+        <select class="form-select" name="candidate" required>
+          <option value="">-- Choose --</option>
+          {% for c in candidates %}
+            <option value="{{ c.id }}">{{ c.name }} ({{ c.party }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-success btn-lg">🗳️ Submit Vote</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

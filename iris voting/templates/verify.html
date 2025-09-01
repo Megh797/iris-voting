@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="card p-5">
+    <h2 class="mb-4">Voter Verification & Voting</h2>
+
+    <!-- Webcam Preview -->
+    <div class="mb-4 text-center">
+      <video id="video" width="320" height="240" autoplay class="border rounded"></video>
+      <canvas id="canvas" width="320" height="240" class="d-none"></canvas>
+      <br>
+      <button type="button" class="btn btn-primary mt-2" onclick="captureIris()">📷 Scan Iris</button>
+      <button type="button" class="btn btn-secondary mt-2" onclick="captureFace()">🙂 Scan Face</button>
+      <div id="scan-status" class="mt-2 fw-bold text-success"></div>
+    </div>
+
+    <!-- Voting Form -->
+    <form method="POST" action="{{ url_for('vote') }}" onsubmit="return attachBiometricData()">
+      <input type="hidden" id="iris_image" name="iris_image">
+      <input type="hidden" id="face_image" name="face_image">
+
+      <div id="vote-section" class="mt-4 d-none">
+        <h4>Select Your Candidate</h4>
+        <div class="mb-3">
+          <select class="form-select" name="candidate_id" required>
+            <option value="">-- Choose --</option>
+            {% for candidate in candidates %}
+              <option value="{{ candidate.id }}">{{ candidate.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-success btn-lg">🗳️ Submit Vote</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  const irisInput = document.getElementById("iris_image");
+  const faceInput = document.getElementById("face_image");
+  const statusText = document.getElementById("scan-status");
+  const voteSection = document.getElementById("vote-section");
+
+  // Start webcam
+  navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => {
+      video.srcObject = stream;
+    })
+    .catch(err => {
+      console.error("Camera access denied:", err);
+      statusText.innerHTML = "❌ Cannot access camera!";
+      statusText.classList.replace("text-success", "text-danger");
+    });
+
+  function captureIris() {
+    // Zoomed iris crop
+    const zoom = 1.8;
+    const w = video.videoWidth / zoom;
+    const h = video.videoHeight / zoom;
+    const x = (video.videoWidth - w) / 2;
+    const y = (video.videoHeight - h) / 2;
+
+    canvas.width = w;
+    canvas.height = h;
+    ctx.drawImage(video, x, y, w, h, 0, 0, w, h);
+
+    const data = canvas.toDataURL("image/png");
+    irisInput.value = data;
+
+    statusText.innerHTML = "✅ Iris captured successfully!";
+    statusText.classList.replace("text-danger", "text-success");
+    showVoteSection();
+  }
+
+  function captureFace() {
+    // Full face frame capture
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+
+    const data = canvas.toDataURL("image/png");
+    faceInput.value = data;
+
+    statusText.innerHTML = "✅ Face captured successfully!";
+    statusText.classList.replace("text-danger", "text-success");
+    showVoteSection();
+  }
+
+  function showVoteSection() {
+    if (irisInput.value && faceInput.value) {
+      voteSection.classList.remove("d-none");
+    }
+  }
+
+  function attachBiometricData() {
+    if (!irisInput.value) {
+      alert("Please scan your iris before voting.");
+      return false;
+    }
+    if (!faceInput.value) {
+      alert("Please scan your face before voting.");
+      return false;
+    }
+    return true;
+  }
+</script>
+{% endblock %}

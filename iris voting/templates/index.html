@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Home | BioVote{% endblock %}
+
+{% block content %}
+<div class="text-center">
+  <h1 class="fw-bold mb-4">Welcome to BioVote</h1>
+  <p class="lead mb-4">Secure Voting System using Face & Iris Recognition</p>
+  <a href="{{ url_for('entry') }}" class="btn btn-success btn-lg">Scan & Vote</a>
+</div>
+
+<div class="mt-6 text-center max-w-2xl mx-auto">
+  <h3 class="text-xl font-semibold mb-2">Why BioVote?</h3>
+  <p class="text-gray-600 mb-4">
+    Traditional voting methods are vulnerable to fraud and require long waiting times. 
+    <span class="font-bold">BioVote</span> ensures secure, transparent, and faster elections using advanced 
+    biometric technologies.
+  </p>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+    <div class="p-4 bg-white shadow rounded-2xl">
+      <h4 class="font-bold mb-2">🔐 Security</h4>
+      <p class="text-gray-600 text-sm">Each vote is verified through face & iris recognition, preventing impersonation.</p>
+    </div>
+
+    <div class="p-4 bg-white shadow rounded-2xl">
+      <h4 class="font-bold mb-2">⚡ Speed</h4>
+      <p class="text-gray-600 text-sm">Quick authentication reduces long queues and speeds up the voting process.</p>
+    </div>
+
+    <div class="p-4 bg-white shadow rounded-2xl">
+      <h4 class="font-bold mb-2">🌍 Transparency</h4>
+      <p class="text-gray-600 text-sm">All votes are securely stored and verifiable, ensuring fair democratic elections.</p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
